@@ -50,7 +50,89 @@ const Dashboard = () => {
 
   useEffect(() => {
     fetchPayments();
+    requestNotificationPermission();
+    
+    // Check for overdue payments every minute
+    const interval = setInterval(() => {
+      checkAndNotifyOverdue();
+    }, 60000);
+    
+    return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    // Check notifications when payments change
+    checkAndNotifyOverdue();
+  }, [payments]);
+
+  const requestNotificationPermission = async () => {
+    if ("Notification" in window) {
+      const permission = await Notification.requestPermission();
+      setNotificationPermission(permission);
+    }
+  };
+
+  const playNotificationSound = () => {
+    // Create a beep sound using Web Audio API
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    oscillator.frequency.value = 800;
+    oscillator.type = "sine";
+    
+    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.5);
+  };
+
+  const checkAndNotifyOverdue = () => {
+    if (payments.length === 0) return;
+    
+    const today = new Date().toISOString().split('T')[0];
+    const overdue = payments.filter(
+      p => p.status === 'pending' && p.due_date < today
+    );
+    
+    overdue.forEach(payment => {
+      const snoozedUntil = snoozedPayments[payment.id];
+      const now = new Date().getTime();
+      
+      // Skip if snoozed and snooze time hasn't passed
+      if (snoozedUntil && now < snoozedUntil) {
+        return;
+      }
+      
+      // Show notification
+      if (notificationPermission === "granted") {
+        playNotificationSound();
+        const notification = new Notification("Payment Overdue!", {
+          body: `${payment.payee_name}: ₹${payment.amount} was due on ${formatDate(payment.due_date)}`,
+          icon: "/favicon.ico",
+          tag: payment.id,
+          requireInteraction: true
+        });
+        
+        notification.onclick = () => {
+          window.focus();
+          notification.close();
+        };
+      }
+    });
+  };
+
+  const handleSnooze = (paymentId, minutes) => {
+    const snoozeUntil = new Date().getTime() + (minutes * 60 * 1000);
+    const newSnoozed = { ...snoozedPayments, [paymentId]: snoozeUntil };
+    setSnoozedPayments(newSnoozed);
+    localStorage.setItem("snoozedPayments", JSON.stringify(newSnoozed));
+    toast.success(`Notification snoozed for ${minutes} minutes`);
+  };
 
   const fetchPayments = async () => {
     try {
