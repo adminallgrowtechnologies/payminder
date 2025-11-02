@@ -226,10 +226,10 @@ const Dashboard = () => {
             
             <div className="flex items-center gap-4">
               {overdueCount > 0 && (
-                <div className="flex items-center gap-2 bg-red-50 px-4 py-2 rounded-full" data-testid="overdue-reminder">
-                  <Bell className="w-4 h-4 text-red-600 animate-pulse" />
-                  <span className="text-sm font-medium text-red-600">
-                    {overdueCount} Overdue Payment{overdueCount > 1 ? 's' : ''}
+                <div className="relative" data-testid="overdue-reminder">
+                  <Bell className="w-6 h-6 text-red-600" />
+                  <span className="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                    {overdueCount}
                   </span>
                 </div>
               )}
