@@ -137,9 +137,9 @@ class PaymentTrackerAPITester:
             return False
 
         # Check if next payment was created
-        success, payments = self.test_get_all_payments()
-        if success:
-            recurring_payments = [p for p in payments[1] if p.get('recurring') and p['id'] != payment_id]
+        success, payments_response = self.test_get_all_payments()
+        if success and payments_response:
+            recurring_payments = [p for p in payments_response if p.get('recurring') and p['id'] != payment_id]
             if recurring_payments:
                 self.log_test("Recurring Payment Auto-Creation", True, "Next month payment created")
                 return True
