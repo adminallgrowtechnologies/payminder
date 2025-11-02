@@ -316,12 +316,104 @@ const Dashboard = () => {
             
             <div className="flex items-center gap-4">
               {overdueCount > 0 && (
-                <div className="relative" data-testid="overdue-reminder">
-                  <Bell className="w-6 h-6 text-red-600" />
-                  <span className="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
-                    {overdueCount}
-                  </span>
-                </div>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <button 
+                      className="relative p-2 hover:bg-gray-100 rounded-full transition-colors"
+                      data-testid="notification-bell-btn"
+                    >
+                      <Bell className="w-6 h-6 text-red-600" />
+                      <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center animate-pulse">
+                        {overdueCount}
+                      </span>
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-80" align="end" data-testid="notification-popup">
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-semibold text-lg">Overdue Payments</h3>
+                        <Badge variant="destructive">{overdueCount}</Badge>
+                      </div>
+                      
+                      <ScrollArea className="h-[300px] pr-4">
+                        <div className="space-y-3">
+                          {overduePayments.map((payment) => (
+                            <div 
+                              key={payment.id} 
+                              className="p-3 bg-red-50 rounded-lg border border-red-200"
+                              data-testid="notification-item"
+                            >
+                              <div className="flex justify-between items-start mb-2">
+                                <div className="flex-1">
+                                  <h4 className="font-medium text-gray-900">{payment.payee_name}</h4>
+                                  <p className="text-sm text-gray-600">₹{payment.amount.toFixed(2)}</p>
+                                  <p className="text-xs text-red-600 mt-1">
+                                    Due: {formatDate(payment.due_date)}
+                                  </p>
+                                </div>
+                              </div>
+                              
+                              <div className="flex gap-2 mt-2">
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button 
+                                      size="sm" 
+                                      variant="outline"
+                                      className="flex-1"
+                                      data-testid="snooze-btn"
+                                    >
+                                      <Clock className="w-3 h-3 mr-1" />
+                                      Snooze
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent>
+                                    <DropdownMenuItem onClick={() => handleSnooze(payment.id, 15)}>
+                                      15 minutes
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => handleSnooze(payment.id, 30)}>
+                                      30 minutes
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => handleSnooze(payment.id, 60)}>
+                                      1 hour
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => handleSnooze(payment.id, 180)}>
+                                      3 hours
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                                
+                                <Button
+                                  size="sm"
+                                  variant="default"
+                                  className="flex-1 bg-emerald-500 hover:bg-emerald-600"
+                                  onClick={() => handleMarkAsPaid(payment.id, 'manual')}
+                                  data-testid="quick-mark-paid"
+                                >
+                                  <Check className="w-3 h-3 mr-1" />
+                                  Pay
+                                </Button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </ScrollArea>
+                      
+                      {notificationPermission !== "granted" && (
+                        <div className="pt-3 border-t">
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            className="w-full"
+                            onClick={requestNotificationPermission}
+                          >
+                            <Bell className="w-3 h-3 mr-2" />
+                            Enable Sound Alerts
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </PopoverContent>
+                </Popover>
               )}
               
               <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
