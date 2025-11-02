@@ -101,6 +101,46 @@ const Dashboard = () => {
     setUpiId("");
   };
 
+  const handleEditClick = (payment) => {
+    setEditingPayment(payment);
+    setPayeeName(payment.payee_name);
+    setAmount(payment.amount.toString());
+    setDueDate(new Date(payment.due_date));
+    setDescription(payment.description || "");
+    setRecurring(payment.recurring);
+    setUpiId(payment.upi_id || "");
+    setIsEditDialogOpen(true);
+  };
+
+  const handleEditPayment = async (e) => {
+    e.preventDefault();
+    
+    if (!payeeName || !amount || !dueDate) {
+      toast.error("Please fill all required fields");
+      return;
+    }
+
+    try {
+      await axios.put(`${API}/payments/${editingPayment.id}/edit`, {
+        payee_name: payeeName,
+        amount: parseFloat(amount),
+        due_date: format(dueDate, "yyyy-MM-dd"),
+        description,
+        recurring,
+        upi_id: upiId || null
+      });
+      
+      toast.success("Payment updated successfully");
+      setIsEditDialogOpen(false);
+      setEditingPayment(null);
+      resetForm();
+      fetchPayments();
+    } catch (error) {
+      console.error("Error updating payment:", error);
+      toast.error("Failed to update payment");
+    }
+  };
+
   const handleMarkAsPaid = async (paymentId, paymentMethod) => {
     try {
       await axios.put(`${API}/payments/${paymentId}`, {
