@@ -193,6 +193,30 @@ async def update_payment(payment_id: str, update: PaymentUpdate):
     
     return updated_payment
 
+@api_router.put("/payments/{payment_id}/edit", response_model=Payment)
+async def edit_payment(payment_id: str, edit_data: PaymentEdit):
+    payment = await db.payments.find_one({"id": payment_id}, {"_id": 0})
+    
+    if not payment:
+        raise HTTPException(status_code=404, detail="Payment not found")
+    
+    # Update payment details
+    update_data = edit_data.model_dump()
+    await db.payments.update_one(
+        {"id": payment_id},
+        {"$set": update_data}
+    )
+    
+    # Fetch and return updated payment
+    updated_payment = await db.payments.find_one({"id": payment_id}, {"_id": 0})
+    
+    if isinstance(updated_payment['created_at'], str):
+        updated_payment['created_at'] = datetime.fromisoformat(updated_payment['created_at'])
+    if updated_payment.get('paid_at') and isinstance(updated_payment['paid_at'], str):
+        updated_payment['paid_at'] = datetime.fromisoformat(updated_payment['paid_at'])
+    
+    return updated_payment
+
 @api_router.delete("/payments/{payment_id}")
 async def delete_payment(payment_id: str):
     result = await db.payments.delete_one({"id": payment_id})
