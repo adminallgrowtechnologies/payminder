@@ -60,6 +60,14 @@ class PaymentUpdate(BaseModel):
     recurring: Optional[bool] = None
     upi_id: Optional[str] = None
 
+class PaymentEdit(BaseModel):
+    payee_name: str
+    amount: float
+    due_date: str
+    description: str = ""
+    recurring: bool = False
+    upi_id: Optional[str] = None
+
 
 # Routes
 @api_router.get("/")
