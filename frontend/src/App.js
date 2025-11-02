@@ -241,7 +241,7 @@ const Dashboard = () => {
                     Add Payment
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-[500px]" data-testid="add-payment-dialog">
+                <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto" data-testid="add-payment-dialog">
                   <DialogHeader>
                     <DialogTitle>Add New Payment</DialogTitle>
                     <DialogDescription>
