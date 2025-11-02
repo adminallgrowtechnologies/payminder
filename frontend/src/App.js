@@ -139,12 +139,13 @@ const Dashboard = () => {
       const response = await axios.get(`${API}/payments`);
       setPayments(response.data);
       
-      // Calculate overdue count
+      // Calculate overdue count and list
       const today = new Date().toISOString().split('T')[0];
       const overdue = response.data.filter(
         p => p.status === 'pending' && p.due_date < today
       );
       setOverdueCount(overdue.length);
+      setOverduePayments(overdue);
       setLoading(false);
     } catch (error) {
       console.error("Error fetching payments:", error);
