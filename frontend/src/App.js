@@ -29,10 +29,16 @@ const API = `${BACKEND_URL}/api`;
 const Dashboard = () => {
   const [payments, setPayments] = useState([]);
   const [overdueCount, setOverdueCount] = useState(0);
+  const [overduePayments, setOverduePayments] = useState([]);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingPayment, setEditingPayment] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [notificationPermission, setNotificationPermission] = useState("default");
+  const [snoozedPayments, setSnoozedPayments] = useState(() => {
+    const saved = localStorage.getItem("snoozedPayments");
+    return saved ? JSON.parse(saved) : {};
+  });
 
   // Form state
   const [payeeName, setPayeeName] = useState("");
