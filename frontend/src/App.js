@@ -29,6 +29,8 @@ const Dashboard = () => {
   const [payments, setPayments] = useState([]);
   const [overdueCount, setOverdueCount] = useState(0);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingPayment, setEditingPayment] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Form state
