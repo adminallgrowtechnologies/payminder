@@ -418,9 +418,12 @@ const Dashboard = () => {
               
               <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600" data-testid="add-payment-btn">
+                  <Button 
+                    className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 whitespace-nowrap" 
+                    data-testid="add-payment-btn"
+                  >
                     <Plus className="w-4 h-4 mr-2" />
-                    Add Payment
+                    <span>Add Payment</span>
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto" data-testid="add-payment-dialog">
