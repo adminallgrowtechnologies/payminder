@@ -356,6 +356,128 @@ const Dashboard = () => {
                   </form>
                 </DialogContent>
               </Dialog>
+
+              {/* Edit Payment Dialog */}
+              <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto" data-testid="edit-payment-dialog">
+                  <DialogHeader>
+                    <DialogTitle>Edit Payment</DialogTitle>
+                    <DialogDescription>
+                      Update payment details.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <form onSubmit={handleEditPayment} className="space-y-4 mt-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-payeeName">Payee Name *</Label>
+                      <Input
+                        id="edit-payeeName"
+                        data-testid="edit-input-payee-name"
+                        value={payeeName}
+                        onChange={(e) => setPayeeName(e.target.value)}
+                        placeholder="e.g., Electricity Board"
+                        required
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-amount">Amount (₹) *</Label>
+                      <Input
+                        id="edit-amount"
+                        type="number"
+                        step="0.01"
+                        data-testid="edit-input-amount"
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                        placeholder="0.00"
+                        required
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label>Due Date *</Label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className="w-full justify-start text-left font-normal"
+                            data-testid="edit-due-date-picker"
+                          >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {dueDate ? format(dueDate, "PPP") : "Pick a date"}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                          <Calendar
+                            mode="single"
+                            selected={dueDate}
+                            onSelect={setDueDate}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-description">Description (Optional)</Label>
+                      <Textarea
+                        id="edit-description"
+                        data-testid="edit-input-description"
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        placeholder="Add notes about this payment"
+                        rows={3}
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-upiId">UPI ID (Optional)</Label>
+                      <Input
+                        id="edit-upiId"
+                        data-testid="edit-input-upi-id"
+                        value={upiId}
+                        onChange={(e) => setUpiId(e.target.value)}
+                        placeholder="merchant@upi"
+                      />
+                    </div>
+                    
+                    <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="edit-recurring">Recurring Monthly Payment</Label>
+                        <p className="text-sm text-gray-500">Auto-create for next month when paid</p>
+                      </div>
+                      <Switch
+                        id="edit-recurring"
+                        data-testid="edit-switch-recurring"
+                        checked={recurring}
+                        onCheckedChange={setRecurring}
+                      />
+                    </div>
+                    
+                    <div className="flex gap-3 pt-4">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          setIsEditDialogOpen(false);
+                          setEditingPayment(null);
+                          resetForm();
+                        }}
+                        className="flex-1"
+                        data-testid="edit-btn-cancel"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        className="flex-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600"
+                        data-testid="edit-btn-submit"
+                      >
+                        Update Payment
+                      </Button>
+                    </div>
+                  </form>
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
         </div>
