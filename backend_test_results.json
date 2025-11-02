@@ -1,0 +1,101 @@
+{
+  "summary": "19/19 tests passed",
+  "success": true,
+  "results": [
+    {
+      "test": "API Root",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Create Payment",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Create Payment",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Create Payment",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get All Payments",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get Pending Payments",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get Overdue Payments",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get Payment by ID",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Update Payment",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Mark Payment as Paid",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Create Payment",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Mark Payment as Paid",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get All Payments",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Recurring Payment Auto-Creation",
+      "status": "PASS",
+      "details": "Next month payment created"
+    },
+    {
+      "test": "Form Validation - Missing Payee",
+      "status": "PASS",
+      "details": "Status: 422"
+    },
+    {
+      "test": "Delete Payment",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Delete Payment",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Delete Payment",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get Non-existent Payment",
+      "status": "PASS",
+      "details": "Status: 404"
+    }
+  ]
+}
