@@ -1,38 +1,449 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import axios from "axios";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { format } from "date-fns";
+import { CalendarIcon, Bell, Trash2, Check, ExternalLink, Plus } from "lucide-react";
+import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
+const Dashboard = () => {
+  const [payments, setPayments] = useState([]);
+  const [overdueCount, setOverdueCount] = useState(0);
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // Form state
+  const [payeeName, setPayeeName] = useState("");
+  const [amount, setAmount] = useState("");
+  const [dueDate, setDueDate] = useState(null);
+  const [description, setDescription] = useState("");
+  const [recurring, setRecurring] = useState(false);
+  const [upiId, setUpiId] = useState("");
+
+  useEffect(() => {
+    fetchPayments();
+  }, []);
+
+  const fetchPayments = async () => {
     try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+      const response = await axios.get(`${API}/payments`);
+      setPayments(response.data);
+      
+      // Calculate overdue count
+      const today = new Date().toISOString().split('T')[0];
+      const overdue = response.data.filter(
+        p => p.status === 'pending' && p.due_date < today
+      );
+      setOverdueCount(overdue.length);
+      setLoading(false);
+    } catch (error) {
+      console.error("Error fetching payments:", error);
+      toast.error("Failed to load payments");
+      setLoading(false);
     }
   };
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+  const handleAddPayment = async (e) => {
+    e.preventDefault();
+    
+    if (!payeeName || !amount || !dueDate) {
+      toast.error("Please fill all required fields");
+      return;
+    }
+
+    try {
+      await axios.post(`${API}/payments`, {
+        payee_name: payeeName,
+        amount: parseFloat(amount),
+        due_date: format(dueDate, "yyyy-MM-dd"),
+        description,
+        recurring,
+        upi_id: upiId || null
+      });
+      
+      toast.success("Payment added successfully");
+      setIsAddDialogOpen(false);
+      resetForm();
+      fetchPayments();
+    } catch (error) {
+      console.error("Error adding payment:", error);
+      toast.error("Failed to add payment");
+    }
+  };
+
+  const resetForm = () => {
+    setPayeeName("");
+    setAmount("");
+    setDueDate(null);
+    setDescription("");
+    setRecurring(false);
+    setUpiId("");
+  };
+
+  const handleMarkAsPaid = async (paymentId, paymentMethod) => {
+    try {
+      await axios.put(`${API}/payments/${paymentId}`, {
+        status: "paid",
+        payment_method: paymentMethod
+      });
+      
+      toast.success("Payment marked as paid");
+      fetchPayments();
+    } catch (error) {
+      console.error("Error updating payment:", error);
+      toast.error("Failed to update payment");
+    }
+  };
+
+  const handleDeletePayment = async (paymentId) => {
+    try {
+      await axios.delete(`${API}/payments/${paymentId}`);
+      toast.success("Payment deleted");
+      fetchPayments();
+    } catch (error) {
+      console.error("Error deleting payment:", error);
+      toast.error("Failed to delete payment");
+    }
+  };
+
+  const generateUpiLink = (payment, app) => {
+    const upi = payment.upi_id || "merchant@upi";
+    const amount = payment.amount;
+    const name = payment.payee_name;
+    
+    // UPI deep link format
+    const upiString = `upi://pay?pa=${upi}&pn=${encodeURIComponent(name)}&am=${amount}&cu=INR`;
+    
+    // App-specific deep links
+    const appLinks = {
+      gpay: `tez://upi/pay?pa=${upi}&pn=${encodeURIComponent(name)}&am=${amount}&cu=INR`,
+      phonepe: `phonepe://pay?pa=${upi}&pn=${encodeURIComponent(name)}&am=${amount}&cu=INR`,
+      paytm: `paytmmp://pay?pa=${upi}&pn=${encodeURIComponent(name)}&am=${amount}&cu=INR`
+    };
+    
+    return appLinks[app] || upiString;
+  };
+
+  const getStatusBadge = (payment) => {
+    const today = new Date().toISOString().split('T')[0];
+    
+    if (payment.status === "paid") {
+      return <Badge className="bg-emerald-500 hover:bg-emerald-600" data-testid="status-paid">Paid</Badge>;
+    }
+    
+    if (payment.due_date < today) {
+      return <Badge variant="destructive" data-testid="status-overdue">Overdue</Badge>;
+    }
+    
+    if (payment.due_date === today) {
+      return <Badge className="bg-amber-500 hover:bg-amber-600" data-testid="status-due-today">Due Today</Badge>;
+    }
+    
+    return <Badge variant="secondary" data-testid="status-pending">Pending</Badge>;
+  };
+
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return format(date, "MMM dd, yyyy");
+  };
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
+      {/* Header */}
+      <header className="bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+                <Bell className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900" data-testid="app-title">PaymentBuddy</h1>
+                <p className="text-sm text-gray-600">Track & manage your payments</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-4">
+              {overdueCount > 0 && (
+                <div className="flex items-center gap-2 bg-red-50 px-4 py-2 rounded-full" data-testid="overdue-reminder">
+                  <Bell className="w-4 h-4 text-red-600 animate-pulse" />
+                  <span className="text-sm font-medium text-red-600">
+                    {overdueCount} Overdue Payment{overdueCount > 1 ? 's' : ''}
+                  </span>
+                </div>
+              )}
+              
+              <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600" data-testid="add-payment-btn">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Payment
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[500px]" data-testid="add-payment-dialog">
+                  <DialogHeader>
+                    <DialogTitle>Add New Payment</DialogTitle>
+                    <DialogDescription>
+                      Add a payment to track and get reminders until it's paid.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <form onSubmit={handleAddPayment} className="space-y-4 mt-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="payeeName">Payee Name *</Label>
+                      <Input
+                        id="payeeName"
+                        data-testid="input-payee-name"
+                        value={payeeName}
+                        onChange={(e) => setPayeeName(e.target.value)}
+                        placeholder="e.g., Electricity Board"
+                        required
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="amount">Amount (₹) *</Label>
+                      <Input
+                        id="amount"
+                        type="number"
+                        step="0.01"
+                        data-testid="input-amount"
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                        placeholder="0.00"
+                        required
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label>Due Date *</Label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className="w-full justify-start text-left font-normal"
+                            data-testid="due-date-picker"
+                          >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {dueDate ? format(dueDate, "PPP") : "Pick a date"}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                          <Calendar
+                            mode="single"
+                            selected={dueDate}
+                            onSelect={setDueDate}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="description">Description (Optional)</Label>
+                      <Textarea
+                        id="description"
+                        data-testid="input-description"
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        placeholder="Add notes about this payment"
+                        rows={3}
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="upiId">UPI ID (Optional)</Label>
+                      <Input
+                        id="upiId"
+                        data-testid="input-upi-id"
+                        value={upiId}
+                        onChange={(e) => setUpiId(e.target.value)}
+                        placeholder="merchant@upi"
+                      />
+                    </div>
+                    
+                    <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="recurring">Recurring Monthly Payment</Label>
+                        <p className="text-sm text-gray-500">Auto-create for next month when paid</p>
+                      </div>
+                      <Switch
+                        id="recurring"
+                        data-testid="switch-recurring"
+                        checked={recurring}
+                        onCheckedChange={setRecurring}
+                      />
+                    </div>
+                    
+                    <div className="flex gap-3 pt-4">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsAddDialogOpen(false)}
+                        className="flex-1"
+                        data-testid="btn-cancel"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        className="flex-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600"
+                        data-testid="btn-submit-payment"
+                      >
+                        Add Payment
+                      </Button>
+                    </div>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </div>
+        </div>
       </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {loading ? (
+          <div className="text-center py-12">
+            <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-500 border-r-transparent"></div>
+            <p className="mt-4 text-gray-600">Loading payments...</p>
+          </div>
+        ) : payments.length === 0 ? (
+          <Card className="text-center py-12">
+            <CardContent>
+              <Bell className="w-16 h-16 mx-auto text-gray-400 mb-4" />
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">No Payments Yet</h3>
+              <p className="text-gray-600 mb-6">Start tracking your monthly payments and never miss a due date!</p>
+              <Button
+                onClick={() => setIsAddDialogOpen(true)}
+                className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600"
+                data-testid="empty-state-add-btn"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Your First Payment
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-4">
+            {payments.map((payment) => (
+              <Card key={payment.id} className="hover:shadow-lg transition-shadow" data-testid="payment-card">
+                <CardHeader className="pb-3">
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <CardTitle className="text-xl" data-testid="payment-payee-name">{payment.payee_name}</CardTitle>
+                        {getStatusBadge(payment)}
+                        {payment.recurring && (
+                          <Badge variant="outline" className="text-blue-600 border-blue-600" data-testid="recurring-badge">
+                            Recurring
+                          </Badge>
+                        )}
+                      </div>
+                      <CardDescription className="flex items-center gap-4">
+                        <span className="text-2xl font-bold text-gray-900" data-testid="payment-amount">₹{payment.amount.toFixed(2)}</span>
+                        <span className="text-sm">Due: {formatDate(payment.due_date)}</span>
+                      </CardDescription>
+                      {payment.description && (
+                        <p className="text-sm text-gray-600 mt-2" data-testid="payment-description">{payment.description}</p>
+                      )}
+                    </div>
+                    
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleDeletePayment(payment.id)}
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      data-testid="btn-delete-payment"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardHeader>
+                
+                <CardContent>
+                  {payment.status === "pending" ? (
+                    <div className="flex flex-wrap gap-2">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600"
+                            data-testid="btn-pay-now"
+                          >
+                            <ExternalLink className="w-4 h-4 mr-2" />
+                            Pay Now
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                          <DropdownMenuItem
+                            onClick={() => {
+                              window.open(generateUpiLink(payment, 'gpay'), '_blank');
+                              setTimeout(() => handleMarkAsPaid(payment.id, 'gpay'), 1000);
+                            }}
+                            data-testid="pay-gpay"
+                          >
+                            Pay with GPay
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => {
+                              window.open(generateUpiLink(payment, 'phonepe'), '_blank');
+                              setTimeout(() => handleMarkAsPaid(payment.id, 'phonepe'), 1000);
+                            }}
+                            data-testid="pay-phonepe"
+                          >
+                            Pay with PhonePe
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => {
+                              window.open(generateUpiLink(payment, 'paytm'), '_blank');
+                              setTimeout(() => handleMarkAsPaid(payment.id, 'paytm'), 1000);
+                            }}
+                            data-testid="pay-paytm"
+                          >
+                            Pay with Paytm
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      
+                      <Button
+                        variant="outline"
+                        onClick={() => handleMarkAsPaid(payment.id, 'manual')}
+                        data-testid="btn-mark-paid"
+                      >
+                        <Check className="w-4 h-4 mr-2" />
+                        Mark as Paid
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 text-emerald-600" data-testid="payment-paid-info">
+                      <Check className="w-5 h-5" />
+                      <span className="font-medium">Paid via {payment.payment_method}</span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </main>
     </div>
   );
 };
@@ -42,9 +453,7 @@ function App() {
     <div className="App">
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route path="/" element={<Dashboard />} />
         </Routes>
       </BrowserRouter>
     </div>
