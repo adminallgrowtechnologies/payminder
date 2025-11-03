@@ -750,162 +750,107 @@ const Dashboard = () => {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-6">
-            <TabsTrigger value="this-month" data-testid="tab-this-month">This Month</TabsTrigger>
-            <TabsTrigger value="next-month" data-testid="tab-next-month">Next Month</TabsTrigger>
-            <TabsTrigger value="paid" data-testid="tab-paid">Paid History</TabsTrigger>
-          </TabsList>
+        {loading ? (
+          <div className="text-center py-12">
+            <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-500 border-r-transparent"></div>
+            <p className="mt-4 text-gray-600">Loading payments...</p>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {/* This Month Widget */}
+            <div className="bg-white rounded-xl shadow-md p-6" data-testid="widget-this-month">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-gray-900">This Month</h2>
+                <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100">
+                  {getFilteredPayments("this-month").length} payments
+                </Badge>
+              </div>
+              
+              {getFilteredPayments("this-month").length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <p>No payments for this month</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {getFilteredPayments("this-month").map((payment) => (
+                    <PaymentCard 
+                      key={payment.id} 
+                      payment={payment}
+                      onEdit={handleEditClick}
+                      onDelete={handleDeletePayment}
+                      onMarkPaid={handleMarkAsPaid}
+                      generateUpiLink={generateUpiLink}
+                      getStatusBadge={getStatusBadge}
+                      formatDate={formatDate}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
 
-          <TabsContent value={activeTab}>
-            {loading ? (
-              <div className="text-center py-12">
-                <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-500 border-r-transparent"></div>
-                <p className="mt-4 text-gray-600">Loading payments...</p>
+            {/* Next Month Widget */}
+            <div className="bg-white rounded-xl shadow-md p-6" data-testid="widget-next-month">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-gray-900">Next Month</h2>
+                <Badge className="bg-purple-100 text-purple-700 hover:bg-purple-100">
+                  {getFilteredPayments("next-month").length} payments
+                </Badge>
               </div>
-            ) : getFilteredPayments().length === 0 ? (
-              <Card className="text-center py-12">
-                <CardContent>
-                  <Bell className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                    {activeTab === "paid" ? "No Payment History" : "No Payments Yet"}
-                  </h3>
-                  <p className="text-gray-600 mb-6">
-                    {activeTab === "paid" 
-                      ? "You haven't marked any payments as paid yet."
-                      : "Start tracking your monthly payments and never miss a due date!"}
-                  </p>
-                  {activeTab !== "paid" && (
-                    <Button
-                      onClick={() => setIsAddDialogOpen(true)}
-                      className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600"
-                      data-testid="empty-state-add-btn"
-                    >
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add Your First Payment
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="grid gap-3">
-                {getFilteredPayments().map((payment) => (
-                  <Card key={payment.id} className="hover:shadow-md transition-shadow" data-testid="payment-card">
-                    <CardHeader className="pb-2 pt-4">
-                      <div className="flex justify-between items-start">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <CardTitle className="text-lg" data-testid="payment-payee-name">{payment.payee_name}</CardTitle>
-                            {getStatusBadge(payment)}
-                            {payment.recurring && (
-                              <Badge variant="outline" className="text-xs text-blue-600 border-blue-600" data-testid="recurring-badge">
-                                Recurring
-                              </Badge>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-4">
-                            <span className="text-xl font-bold text-gray-900" data-testid="payment-amount">₹{payment.amount.toFixed(2)}</span>
-                            <span className="text-xs text-gray-600">Due: {formatDate(payment.due_date)}</span>
-                          </div>
-                          {payment.description && (
-                            <p className="text-xs text-gray-600 mt-1" data-testid="payment-description">{payment.description}</p>
-                          )}
-                        </div>
-                        
-                        <div className="flex gap-2">
-                          {payment.status === "pending" && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              onClick={() => handleEditClick(payment)}
-                              data-testid="btn-edit-payment"
-                            >
-                              <Edit className="w-3.5 h-3.5 text-blue-600" />
-                            </Button>
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() => handleDeletePayment(payment.id)}
-                            data-testid="btn-delete-payment"
-                          >
-                            <Trash2 className="w-3.5 h-3.5 text-red-600" />
-                          </Button>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    
-                    <CardContent className="pt-2 pb-3">
-                      {payment.status === "pending" ? (
-                        <div className="flex flex-wrap gap-2">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                size="sm"
-                                className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 h-8"
-                                data-testid="btn-pay-now"
-                              >
-                                <ExternalLink className="w-3 h-3 mr-1" />
-                                Pay Now
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  window.open(generateUpiLink(payment, 'gpay'), '_blank');
-                                  setTimeout(() => handleMarkAsPaid(payment.id, 'gpay'), 1000);
-                                }}
-                                data-testid="pay-gpay"
-                              >
-                                Pay with GPay
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  window.open(generateUpiLink(payment, 'phonepe'), '_blank');
-                                  setTimeout(() => handleMarkAsPaid(payment.id, 'phonepe'), 1000);
-                                }}
-                                data-testid="pay-phonepe"
-                              >
-                                Pay with PhonePe
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  window.open(generateUpiLink(payment, 'paytm'), '_blank');
-                                  setTimeout(() => handleMarkAsPaid(payment.id, 'paytm'), 1000);
-                                }}
-                                data-testid="pay-paytm"
-                              >
-                                Pay with Paytm
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                          
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-8"
-                            onClick={() => handleMarkAsPaid(payment.id, 'manual')}
-                            data-testid="btn-mark-paid"
-                          >
-                            <Check className="w-3 h-3 mr-1" />
-                            Mark as Paid
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-2 text-emerald-600 text-sm" data-testid="payment-paid-info">
-                          <Check className="w-4 h-4" />
-                          <span className="font-medium">Paid via {payment.payment_method}</span>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))}
+              
+              {getFilteredPayments("next-month").length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <p>No payments for next month</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {getFilteredPayments("next-month").map((payment) => (
+                    <PaymentCard 
+                      key={payment.id} 
+                      payment={payment}
+                      onEdit={handleEditClick}
+                      onDelete={handleDeletePayment}
+                      onMarkPaid={handleMarkAsPaid}
+                      generateUpiLink={generateUpiLink}
+                      getStatusBadge={getStatusBadge}
+                      formatDate={formatDate}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Paid History Widget */}
+            <div className="bg-white rounded-xl shadow-md p-6" data-testid="widget-paid-history">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-gray-900">Paid History</h2>
+                <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">
+                  {getFilteredPayments("paid").length} payments
+                </Badge>
               </div>
-            )}
-          </TabsContent>
-        </Tabs>
+              
+              {getFilteredPayments("paid").length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <p>No payment history yet</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {getFilteredPayments("paid").map((payment) => (
+                    <PaymentCard 
+                      key={payment.id} 
+                      payment={payment}
+                      onEdit={handleEditClick}
+                      onDelete={handleDeletePayment}
+                      onMarkPaid={handleMarkAsPaid}
+                      generateUpiLink={generateUpiLink}
+                      getStatusBadge={getStatusBadge}
+                      formatDate={formatDate}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );
