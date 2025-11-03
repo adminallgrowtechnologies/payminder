@@ -365,13 +365,43 @@ const Dashboard = () => {
       <header className="bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
-                <Bell className="w-6 h-6 text-white" />
+            <div className="flex items-center gap-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+                  <Bell className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900" data-testid="app-title">PaymentBuddy</h1>
+                  <p className="text-sm text-gray-600">Track & manage your finances</p>
+                </div>
               </div>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900" data-testid="app-title">PaymentBuddy</h1>
-                <p className="text-sm text-gray-600">Track & manage your payments</p>
+              
+              {/* View Mode Toggle */}
+              <div className="flex gap-2 bg-gray-100 p-1 rounded-lg">
+                <button
+                  onClick={() => setViewMode("payables")}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+                    viewMode === "payables"
+                      ? "bg-white shadow text-red-600 font-medium"
+                      : "text-gray-600 hover:text-gray-900"
+                  }`}
+                  data-testid="btn-payables"
+                >
+                  <TrendingDown className="w-4 h-4" />
+                  <span>Payables</span>
+                </button>
+                <button
+                  onClick={() => setViewMode("receivables")}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+                    viewMode === "receivables"
+                      ? "bg-white shadow text-green-600 font-medium"
+                      : "text-gray-600 hover:text-gray-900"
+                  }`}
+                  data-testid="btn-receivables"
+                >
+                  <TrendingUp className="w-4 h-4" />
+                  <span>Receivables</span>
+                </button>
               </div>
             </div>
             
