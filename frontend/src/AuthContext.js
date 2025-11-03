@@ -33,32 +33,10 @@ export const AuthProvider = ({ children }) => {
     }
   }, [token, API]);
 
-  const login = async (username, password) => {
-    const response = await axios.post(`${API}/auth/login`, {
-      username,
-      password
-    });
-    
-    const { access_token, user: userData } = response.data;
-    localStorage.setItem('token', access_token);
-    setToken(access_token);
+  const setAuthData = (accessToken, userData) => {
+    localStorage.setItem('token', accessToken);
+    setToken(accessToken);
     setUser(userData);
-    return userData;
-  };
-
-  const register = async (username, email, password, fullName) => {
-    const response = await axios.post(`${API}/auth/register`, {
-      username,
-      email,
-      password,
-      full_name: fullName
-    });
-    
-    const { access_token, user: userData } = response.data;
-    localStorage.setItem('token', access_token);
-    setToken(access_token);
-    setUser(userData);
-    return userData;
   };
 
   const logout = () => {
@@ -72,7 +50,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout, loading, getAuthHeader }}>
+    <AuthContext.Provider value={{ user, token, setAuthData, logout, loading, getAuthHeader }}>
       {children}
     </AuthContext.Provider>
   );
