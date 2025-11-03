@@ -471,6 +471,137 @@ async def delete_payment(payment_id: str, current_user: User = Depends(get_curre
     return {"message": "Payment deleted successfully"}
 
 
+# Receivables Routes
+@api_router.post("/receivables", response_model=Receivable)
+async def create_receivable(input: ReceivableCreate, current_user: User = Depends(get_current_user)):
+    receivable_dict = input.model_dump()
+    receivable_dict["user_id"] = current_user.id
+    receivable_obj = Receivable(**receivable_dict)
+    
+    doc = receivable_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    if doc['received_at']:
+        doc['received_at'] = doc['received_at'].isoformat()
+    
+    await db.receivables.insert_one(doc)
+    return receivable_obj
+
+@api_router.get("/receivables", response_model=List[Receivable])
+async def get_receivables(current_user: User = Depends(get_current_user)):
+    receivables = await db.receivables.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+    
+    for receivable in receivables:
+        if isinstance(receivable['created_at'], str):
+            receivable['created_at'] = datetime.fromisoformat(receivable['created_at'])
+        if receivable.get('received_at') and isinstance(receivable['received_at'], str):
+            receivable['received_at'] = datetime.fromisoformat(receivable['received_at'])
+    
+    receivables.sort(key=lambda x: x['due_date'])
+    return receivables
+
+@api_router.put("/receivables/{receivable_id}", response_model=Receivable)
+async def update_receivable(
+    receivable_id: str, 
+    update: ReceivableUpdate, 
+    current_user: User = Depends(get_current_user)
+):
+    receivable = await db.receivables.find_one(
+        {"id": receivable_id, "user_id": current_user.id}, 
+        {"_id": 0}
+    )
+    
+    if not receivable:
+        raise HTTPException(status_code=404, detail="Receivable not found")
+    
+    update_data = update.model_dump(exclude_unset=True)
+    
+    if update_data.get('status') == 'received' and receivable.get('recurring'):
+        update_data['received_at'] = datetime.now(timezone.utc).isoformat()
+        
+        from dateutil.relativedelta import relativedelta
+        try:
+            current_due = datetime.fromisoformat(receivable['due_date']).date()
+            next_due = current_due + relativedelta(months=1)
+            
+            next_receivable_dict = {
+                "user_id": current_user.id,
+                "payer_name": receivable['payer_name'],
+                "amount": receivable['amount'],
+                "due_date": next_due.isoformat(),
+                "description": receivable['description'],
+                "recurring": True,
+                "upi_id": receivable.get('upi_id')
+            }
+            next_receivable = Receivable(**next_receivable_dict)
+            doc = next_receivable.model_dump()
+            doc['created_at'] = doc['created_at'].isoformat()
+            if doc['received_at']:
+                doc['received_at'] = doc['received_at'].isoformat()
+            await db.receivables.insert_one(doc)
+        except:
+            pass
+    
+    await db.receivables.update_one(
+        {"id": receivable_id, "user_id": current_user.id},
+        {"$set": update_data}
+    )
+    
+    updated_receivable = await db.receivables.find_one(
+        {"id": receivable_id, "user_id": current_user.id}, 
+        {"_id": 0}
+    )
+    
+    if isinstance(updated_receivable['created_at'], str):
+        updated_receivable['created_at'] = datetime.fromisoformat(updated_receivable['created_at'])
+    if updated_receivable.get('received_at') and isinstance(updated_receivable['received_at'], str):
+        updated_receivable['received_at'] = datetime.fromisoformat(updated_receivable['received_at'])
+    
+    return updated_receivable
+
+@api_router.put("/receivables/{receivable_id}/edit", response_model=Receivable)
+async def edit_receivable(
+    receivable_id: str, 
+    edit_data: ReceivableEdit, 
+    current_user: User = Depends(get_current_user)
+):
+    receivable = await db.receivables.find_one(
+        {"id": receivable_id, "user_id": current_user.id}, 
+        {"_id": 0}
+    )
+    
+    if not receivable:
+        raise HTTPException(status_code=404, detail="Receivable not found")
+    
+    update_data = edit_data.model_dump()
+    await db.receivables.update_one(
+        {"id": receivable_id, "user_id": current_user.id},
+        {"$set": update_data}
+    )
+    
+    updated_receivable = await db.receivables.find_one(
+        {"id": receivable_id, "user_id": current_user.id}, 
+        {"_id": 0}
+    )
+    
+    if isinstance(updated_receivable['created_at'], str):
+        updated_receivable['created_at'] = datetime.fromisoformat(updated_receivable['created_at'])
+    if updated_receivable.get('received_at') and isinstance(updated_receivable['received_at'], str):
+        updated_receivable['received_at'] = datetime.fromisoformat(updated_receivable['received_at'])
+    
+    return updated_receivable
+
+@api_router.delete("/receivables/{receivable_id}")
+async def delete_receivable(receivable_id: str, current_user: User = Depends(get_current_user)):
+    result = await db.receivables.delete_one(
+        {"id": receivable_id, "user_id": current_user.id}
+    )
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Receivable not found")
+    
+    return {"message": "Receivable deleted successfully"}
+
+
 # Include the router in the main app
 app.include_router(api_router)
 
