@@ -27,6 +27,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { AuthProvider, useAuth } from "./AuthContext";
 import Auth from "./Auth";
 import PaymentCard from "./components/PaymentCard";
+import ReceivableCard from "./components/ReceivableCard";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
