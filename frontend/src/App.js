@@ -314,28 +314,28 @@ const Dashboard = () => {
     return format(date, "MMM dd, yyyy");
   };
 
-  const getFilteredPayments = () => {
+  const getFilteredPayments = (tab) => {
     const now = new Date();
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
     const nextMonth = currentMonth === 11 ? 0 : currentMonth + 1;
     const nextYear = currentMonth === 11 ? currentYear + 1 : currentYear;
 
-    if (activeTab === "paid") {
+    if (tab === "paid") {
       return payments.filter(p => p.status === "paid");
     }
 
     // Filter out paid payments for other tabs
     const pendingPayments = payments.filter(p => p.status === "pending");
 
-    if (activeTab === "this-month") {
+    if (tab === "this-month") {
       return pendingPayments.filter(p => {
         const paymentDate = new Date(p.due_date);
         return paymentDate.getMonth() === currentMonth && paymentDate.getFullYear() === currentYear;
       });
     }
 
-    if (activeTab === "next-month") {
+    if (tab === "next-month") {
       return pendingPayments.filter(p => {
         const paymentDate = new Date(p.due_date);
         return paymentDate.getMonth() === nextMonth && paymentDate.getFullYear() === nextYear;
