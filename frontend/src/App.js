@@ -552,6 +552,18 @@ const Dashboard = () => {
             </div>
             
             <div className="flex items-center gap-4">
+              {/* Net Balance */}
+              <div className="hidden md:flex flex-col items-end bg-white/60 px-4 py-2 rounded-lg">
+                <span className="text-xs text-gray-600">Net Balance</span>
+                <span className={`text-lg font-bold ${getNetBalance() >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  ₹{Math.abs(getNetBalance()).toLocaleString('en-IN')}
+                  <span className="text-xs ml-1">{getNetBalance() >= 0 ? '↑' : '↓'}</span>
+                </span>
+                <span className="text-xs text-gray-500">
+                  Payable: ₹{getTotalPayables().toLocaleString('en-IN')} | Receivable: ₹{getTotalReceivables().toLocaleString('en-IN')}
+                </span>
+              </div>
+              
               {/* User Profile Dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
