@@ -13,7 +13,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from "date-fns";
-import { CalendarIcon, Bell, Trash2, Check, ExternalLink, Plus, Edit, Clock, LogOut, User } from "lucide-react";
+import { CalendarIcon, Bell, Trash2, Check, ExternalLink, Plus, Edit, Clock, LogOut, User, DollarSign, TrendingUp, TrendingDown, Menu } from "lucide-react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import {
