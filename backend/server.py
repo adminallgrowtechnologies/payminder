@@ -111,6 +111,10 @@ class PaymentEdit(BaseModel):
 
 
 # Helper functions
+def generate_otp() -> str:
+    """Generate 6-digit OTP"""
+    return ''.join(random.choices(string.digits, k=6))
+
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
 
@@ -136,7 +140,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     except jwt.JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
     
-    user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
+    user = await db.users.find_one({"id": user_id}, {"_id": 0})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
     
@@ -147,60 +151,80 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 
 
 # Authentication Routes
-@api_router.post("/auth/register", response_model=Token)
-async def register(user_data: UserCreate):
-    # Check if username exists
-    existing_user = await db.users.find_one({"username": user_data.username})
-    if existing_user:
-        raise HTTPException(status_code=400, detail="Username already registered")
+@api_router.post("/auth/request-otp")
+async def request_otp(request: OTPRequest):
+    """Request OTP for login/signup"""
+    email = request.email.lower()
     
-    # Check if email exists
-    existing_email = await db.users.find_one({"email": user_data.email})
-    if existing_email:
-        raise HTTPException(status_code=400, detail="Email already registered")
+    # Generate 6-digit OTP
+    otp = generate_otp()
     
-    # Create user
-    user_id = str(uuid.uuid4())
-    user_dict = {
-        "id": user_id,
-        "username": user_data.username,
-        "email": user_data.email,
-        "full_name": user_data.full_name,
-        "password_hash": hash_password(user_data.password),
-        "created_at": datetime.now(timezone.utc).isoformat()
+    # Store OTP in database with 5 minute expiry
+    otp_doc = {
+        "email": email,
+        "otp": otp,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "expires_at": (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat()
     }
     
-    await db.users.insert_one(user_dict)
+    # Delete any existing OTPs for this email
+    await db.otps.delete_many({"email": email})
     
-    # Create token
-    access_token = create_access_token(data={"sub": user_id})
+    # Insert new OTP
+    await db.otps.insert_one(otp_doc)
     
-    # Return user without password
-    user_dict.pop("password_hash")
-    user_dict['created_at'] = datetime.fromisoformat(user_dict['created_at'])
-    user = User(**user_dict)
+    # In production, send OTP via email/SMS
+    # For now, log it (in production, remove this)
+    logger.info(f"OTP for {email}: {otp}")
     
-    return Token(access_token=access_token, token_type="bearer", user=user)
+    return {
+        "message": "OTP sent successfully",
+        "email": email,
+        "otp": otp  # Remove this in production!
+    }
 
-@api_router.post("/auth/login", response_model=Token)
-async def login(credentials: UserLogin):
-    # Try to find user by username or email
-    user = await db.users.find_one({
-        "$or": [
-            {"username": credentials.username},
-            {"email": credentials.username}
-        ]
-    })
+@api_router.post("/auth/verify-otp", response_model=Token)
+async def verify_otp(request: OTPVerify):
+    """Verify OTP and login/signup user"""
+    email = request.email.lower()
+    otp = request.otp
     
-    if not user or not verify_password(credentials.password, user["password_hash"]):
-        raise HTTPException(status_code=401, detail="Incorrect username/email or password")
+    # Find OTP
+    otp_doc = await db.otps.find_one({"email": email, "otp": otp})
+    
+    if not otp_doc:
+        raise HTTPException(status_code=401, detail="Invalid OTP")
+    
+    # Check if expired
+    expires_at = datetime.fromisoformat(otp_doc['expires_at'])
+    if datetime.now(timezone.utc) > expires_at:
+        await db.otps.delete_one({"email": email})
+        raise HTTPException(status_code=401, detail="OTP has expired")
+    
+    # Delete used OTP
+    await db.otps.delete_one({"email": email})
+    
+    # Check if user exists
+    user = await db.users.find_one({"email": email})
+    
+    if not user:
+        # Create new user
+        user_id = str(uuid.uuid4())
+        user_dict = {
+            "id": user_id,
+            "email": email,
+            "full_name": None,
+            "phone": None,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.users.insert_one(user_dict)
+        user = user_dict
     
     # Create token
     access_token = create_access_token(data={"sub": user["id"]})
     
-    # Return user without password
-    user.pop("_id")
-    user.pop("password_hash")
+    # Return user
+    user.pop("_id", None)
     if isinstance(user['created_at'], str):
         user['created_at'] = datetime.fromisoformat(user['created_at'])
     user_obj = User(**user)
