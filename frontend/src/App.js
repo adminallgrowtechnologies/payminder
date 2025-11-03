@@ -314,6 +314,37 @@ const Dashboard = () => {
     return format(date, "MMM dd, yyyy");
   };
 
+  const getFilteredPayments = () => {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    const nextMonth = currentMonth === 11 ? 0 : currentMonth + 1;
+    const nextYear = currentMonth === 11 ? currentYear + 1 : currentYear;
+
+    if (activeTab === "paid") {
+      return payments.filter(p => p.status === "paid");
+    }
+
+    // Filter out paid payments for other tabs
+    const pendingPayments = payments.filter(p => p.status === "pending");
+
+    if (activeTab === "this-month") {
+      return pendingPayments.filter(p => {
+        const paymentDate = new Date(p.due_date);
+        return paymentDate.getMonth() === currentMonth && paymentDate.getFullYear() === currentYear;
+      });
+    }
+
+    if (activeTab === "next-month") {
+      return pendingPayments.filter(p => {
+        const paymentDate = new Date(p.due_date);
+        return paymentDate.getMonth() === nextMonth && paymentDate.getFullYear() === nextYear;
+      });
+    }
+
+    return pendingPayments;
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
       {/* Header */}
