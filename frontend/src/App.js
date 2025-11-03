@@ -1032,9 +1032,12 @@ const Dashboard = () => {
             <div className="bg-white rounded-xl shadow-md p-6" data-testid="widget-receivables-this-month">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-gray-900">This Month</h2>
-                <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-                  ₹{getTotalAmount(getFilteredReceivables("this-month")).toLocaleString('en-IN')}
-                </Badge>
+                <div className="flex flex-col items-end">
+                  <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
+                    ₹{getTotalAmount(getFilteredReceivables("this-month")).toLocaleString('en-IN')}
+                  </Badge>
+                  <span className="text-xs text-gray-500 mt-1">Pending only</span>
+                </div>
               </div>
               
               {getFilteredReceivables("this-month").length === 0 ? (
