@@ -802,9 +802,9 @@ const Dashboard = () => {
               <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                 <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto" data-testid="edit-payment-dialog">
                   <DialogHeader>
-                    <DialogTitle>Edit Payment</DialogTitle>
+                    <DialogTitle>Edit {editingPayment ? "Payment" : "Receivable"}</DialogTitle>
                     <DialogDescription>
-                      Update payment details.
+                      Update {editingPayment ? "payment" : "receivable"} details.
                     </DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleEditPayment} className="space-y-4 mt-4">
