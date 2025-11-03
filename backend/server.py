@@ -96,6 +96,7 @@ class Receivable(BaseModel):
     payment_method: Optional[str] = None
     recurring: bool = False
     upi_id: Optional[str] = None
+    phone_number: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     received_at: Optional[datetime] = None
 
@@ -114,6 +115,7 @@ class ReceivableCreate(BaseModel):
     description: str = ""
     recurring: bool = False
     upi_id: Optional[str] = None
+    phone_number: Optional[str] = None
 
 class PaymentUpdate(BaseModel):
     payee_name: Optional[str] = None
