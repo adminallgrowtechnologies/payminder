@@ -176,6 +176,8 @@ const Dashboard = () => {
         description,
         recurring,
         upi_id: upiId || null
+      }, {
+        headers: getAuthHeader()
       });
       
       toast.success("Payment added successfully");
