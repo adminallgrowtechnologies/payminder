@@ -942,7 +942,7 @@ const Dashboard = () => {
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-gray-900">This Month</h2>
                 <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100">
-                  {getFilteredPayments("this-month").length} payments
+                  ₹{getTotalAmount(getFilteredPayments("this-month")).toLocaleString('en-IN')}
                 </Badge>
               </div>
               
