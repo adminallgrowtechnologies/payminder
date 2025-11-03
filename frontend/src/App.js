@@ -677,17 +677,19 @@ const Dashboard = () => {
                     data-testid="add-payment-btn"
                   >
                     <Plus className="w-4 h-4 mr-2" />
-                    <span>Add Payment</span>
+                    <span>Add {viewMode === "payables" ? "Payment" : "Receivable"}</span>
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto" data-testid="add-payment-dialog">
                   <DialogHeader>
-                    <DialogTitle>Add New Payment</DialogTitle>
+                    <DialogTitle>Add New {viewMode === "payables" ? "Payment" : "Receivable"}</DialogTitle>
                     <DialogDescription>
-                      Add a payment to track and get reminders until it's paid.
+                      {viewMode === "payables" 
+                        ? "Add a payment to track and get reminders until it's paid."
+                        : "Add money you're expecting to receive."}
                     </DialogDescription>
                   </DialogHeader>
-                  <form onSubmit={handleAddPayment} className="space-y-4 mt-4">
+                  <form onSubmit={handleAddItem} className="space-y-4 mt-4">
                     <div className="space-y-2">
                       <Label htmlFor="payeeName">Payee Name *</Label>
                       <Input
