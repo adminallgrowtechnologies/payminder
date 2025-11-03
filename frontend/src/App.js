@@ -862,37 +862,6 @@ const Dashboard = () => {
                 </div>
               )}
             </div>
-
-            {/* Paid History Widget */}
-            <div className="bg-white rounded-xl shadow-md p-6" data-testid="widget-paid-history">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-gray-900">Paid History</h2>
-                <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">
-                  {getFilteredPayments("paid").length} payments
-                </Badge>
-              </div>
-              
-              {getFilteredPayments("paid").length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
-                  <p>No payment history yet</p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {getFilteredPayments("paid").map((payment) => (
-                    <PaymentCard 
-                      key={payment.id} 
-                      payment={payment}
-                      onEdit={handleEditClick}
-                      onDelete={handleDeletePayment}
-                      onMarkPaid={handleMarkAsPaid}
-                      generateUpiLink={generateUpiLink}
-                      getStatusBadge={getStatusBadge}
-                      formatDate={formatDate}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
           </div>
         ) : (
           <div className="space-y-6">
