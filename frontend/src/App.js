@@ -216,6 +216,7 @@ const Dashboard = () => {
     setDescription("");
     setRecurring(false);
     setUpiId("");
+    setPhoneNumber("");
   };
 
   const handleEditClick = (payment) => {
