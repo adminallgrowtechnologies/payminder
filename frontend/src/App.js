@@ -459,6 +459,36 @@ const Dashboard = () => {
     return pendingPayments;
   };
 
+  const getFilteredReceivables = (tab) => {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    const nextMonth = currentMonth === 11 ? 0 : currentMonth + 1;
+    const nextYear = currentMonth === 11 ? currentYear + 1 : currentYear;
+
+    if (tab === "received") {
+      return receivables.filter(r => r.status === "received");
+    }
+
+    const pendingReceivables = receivables.filter(r => r.status === "pending");
+
+    if (tab === "this-month") {
+      return pendingReceivables.filter(r => {
+        const receivableDate = new Date(r.due_date);
+        return receivableDate.getMonth() === currentMonth && receivableDate.getFullYear() === currentYear;
+      });
+    }
+
+    if (tab === "next-month") {
+      return pendingReceivables.filter(r => {
+        const receivableDate = new Date(r.due_date);
+        return receivableDate.getMonth() === nextMonth && receivableDate.getFullYear() === nextYear;
+      });
+    }
+
+    return pendingReceivables;
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
       {/* Header */}
