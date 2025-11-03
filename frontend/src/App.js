@@ -219,6 +219,7 @@ const Dashboard = () => {
 
   const handleEditClick = (payment) => {
     setEditingPayment(payment);
+    setEditingReceivable(null);
     setPayeeName(payment.payee_name);
     setAmount(payment.amount.toString());
     setDueDate(new Date(payment.due_date));
@@ -226,6 +227,55 @@ const Dashboard = () => {
     setRecurring(payment.recurring);
     setUpiId(payment.upi_id || "");
     setIsEditDialogOpen(true);
+  };
+
+  const handleEditReceivableClick = (receivable) => {
+    setEditingReceivable(receivable);
+    setEditingPayment(null);
+    setPayeeName(receivable.payer_name);
+    setAmount(receivable.amount.toString());
+    setDueDate(new Date(receivable.due_date));
+    setDescription(receivable.description || "");
+    setRecurring(receivable.recurring);
+    setUpiId(receivable.upi_id || "");
+    setIsEditDialogOpen(true);
+  };
+
+  const handleAddItem = async (e) => {
+    e.preventDefault();
+    
+    if (!payeeName || !amount || !dueDate) {
+      toast.error("Please fill all required fields");
+      return;
+    }
+
+    try {
+      const endpoint = viewMode === "payables" ? "payments" : "receivables";
+      const data = {
+        [viewMode === "payables" ? "payee_name" : "payer_name"]: payeeName,
+        amount: parseFloat(amount),
+        due_date: format(dueDate, "yyyy-MM-dd"),
+        description,
+        recurring,
+        upi_id: upiId || null
+      };
+
+      await axios.post(`${API}/${endpoint}`, data, {
+        headers: getAuthHeader()
+      });
+      
+      toast.success(`${viewMode === "payables" ? "Payment" : "Receivable"} added successfully`);
+      setIsAddDialogOpen(false);
+      resetForm();
+      if (viewMode === "payables") {
+        fetchPayments();
+      } else {
+        fetchReceivables();
+      }
+    } catch (error) {
+      console.error("Error adding item:", error);
+      toast.error("Failed to add item");
+    }
   };
 
   const handleEditPayment = async (e) => {
