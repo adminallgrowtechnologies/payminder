@@ -263,6 +263,11 @@ const Dashboard = () => {
         upi_id: upiId || null
       };
 
+      // Add phone_number only for receivables
+      if (viewMode === "receivables") {
+        data.phone_number = phoneNumber || null;
+      }
+
       await axios.post(`${API}/${endpoint}`, data, {
         headers: getAuthHeader()
       });
