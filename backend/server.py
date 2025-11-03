@@ -1,14 +1,17 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone, timedelta
+import jwt
+from passlib.context import CryptContext
 
 
 ROOT_DIR = Path(__file__).parent
@@ -19,6 +22,14 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
+# Security
+SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'your-secret-key-change-in-production')
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+security = HTTPBearer()
+
 # Create the main app without a prefix
 app = FastAPI()
 
@@ -27,10 +38,35 @@ api_router = APIRouter(prefix="/api")
 
 
 # Define Models
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    username: str
+    email: EmailStr
+    full_name: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class UserCreate(BaseModel):
+    username: str
+    email: EmailStr
+    password: str
+    full_name: Optional[str] = None
+
+class UserLogin(BaseModel):
+    username: str
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+    user: User
+
 class Payment(BaseModel):
     model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
     payee_name: str
     amount: float
     due_date: str  # Format: YYYY-MM-DD
@@ -69,14 +105,111 @@ class PaymentEdit(BaseModel):
     upi_id: Optional[str] = None
 
 
-# Routes
+# Helper functions
+def hash_password(password: str) -> str:
+    return pwd_context.hash(password)
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return pwd_context.verify(plain_password, hashed_password)
+
+def create_access_token(data: dict) -> str:
+    to_encode = data.copy()
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> User:
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id: str = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Invalid authentication credentials")
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token has expired")
+    except jwt.JWTError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
+    if user is None:
+        raise HTTPException(status_code=401, detail="User not found")
+    
+    if isinstance(user['created_at'], str):
+        user['created_at'] = datetime.fromisoformat(user['created_at'])
+    
+    return User(**user)
+
+
+# Authentication Routes
+@api_router.post("/auth/register", response_model=Token)
+async def register(user_data: UserCreate):
+    # Check if username exists
+    existing_user = await db.users.find_one({"username": user_data.username})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Username already registered")
+    
+    # Check if email exists
+    existing_email = await db.users.find_one({"email": user_data.email})
+    if existing_email:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Create user
+    user_id = str(uuid.uuid4())
+    user_dict = {
+        "id": user_id,
+        "username": user_data.username,
+        "email": user_data.email,
+        "full_name": user_data.full_name,
+        "password_hash": hash_password(user_data.password),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.users.insert_one(user_dict)
+    
+    # Create token
+    access_token = create_access_token(data={"sub": user_id})
+    
+    # Return user without password
+    user_dict.pop("password_hash")
+    user_dict['created_at'] = datetime.fromisoformat(user_dict['created_at'])
+    user = User(**user_dict)
+    
+    return Token(access_token=access_token, token_type="bearer", user=user)
+
+@api_router.post("/auth/login", response_model=Token)
+async def login(credentials: UserLogin):
+    user = await db.users.find_one({"username": credentials.username})
+    
+    if not user or not verify_password(credentials.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Incorrect username or password")
+    
+    # Create token
+    access_token = create_access_token(data={"sub": user["id"]})
+    
+    # Return user without password
+    user.pop("_id")
+    user.pop("password_hash")
+    if isinstance(user['created_at'], str):
+        user['created_at'] = datetime.fromisoformat(user['created_at'])
+    user_obj = User(**user)
+    
+    return Token(access_token=access_token, token_type="bearer", user=user_obj)
+
+@api_router.get("/auth/me", response_model=User)
+async def get_me(current_user: User = Depends(get_current_user)):
+    return current_user
+
+
+# Payment Routes
 @api_router.get("/")
 async def root():
     return {"message": "Payment Tracker API"}
 
 @api_router.post("/payments", response_model=Payment)
-async def create_payment(input: PaymentCreate):
+async def create_payment(input: PaymentCreate, current_user: User = Depends(get_current_user)):
     payment_dict = input.model_dump()
+    payment_dict["user_id"] = current_user.id
     payment_obj = Payment(**payment_dict)
     
     # Convert to dict and serialize datetime to ISO string for MongoDB
@@ -89,8 +222,8 @@ async def create_payment(input: PaymentCreate):
     return payment_obj
 
 @api_router.get("/payments", response_model=List[Payment])
-async def get_payments():
-    payments = await db.payments.find({}, {"_id": 0}).to_list(1000)
+async def get_payments(current_user: User = Depends(get_current_user)):
+    payments = await db.payments.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     
     # Convert ISO string timestamps back to datetime objects
     for payment in payments:
@@ -104,8 +237,11 @@ async def get_payments():
     return payments
 
 @api_router.get("/payments/pending", response_model=List[Payment])
-async def get_pending_payments():
-    payments = await db.payments.find({"status": "pending"}, {"_id": 0}).to_list(1000)
+async def get_pending_payments(current_user: User = Depends(get_current_user)):
+    payments = await db.payments.find(
+        {"user_id": current_user.id, "status": "pending"}, 
+        {"_id": 0}
+    ).to_list(1000)
     
     for payment in payments:
         if isinstance(payment['created_at'], str):
@@ -117,10 +253,10 @@ async def get_pending_payments():
     return payments
 
 @api_router.get("/payments/overdue", response_model=List[Payment])
-async def get_overdue_payments():
+async def get_overdue_payments(current_user: User = Depends(get_current_user)):
     today = datetime.now(timezone.utc).date().isoformat()
     payments = await db.payments.find(
-        {"status": "pending", "due_date": {"$lt": today}},
+        {"user_id": current_user.id, "status": "pending", "due_date": {"$lt": today}},
         {"_id": 0}
     ).to_list(1000)
     
@@ -133,8 +269,11 @@ async def get_overdue_payments():
     return payments
 
 @api_router.get("/payments/{payment_id}", response_model=Payment)
-async def get_payment(payment_id: str):
-    payment = await db.payments.find_one({"id": payment_id}, {"_id": 0})
+async def get_payment(payment_id: str, current_user: User = Depends(get_current_user)):
+    payment = await db.payments.find_one(
+        {"id": payment_id, "user_id": current_user.id}, 
+        {"_id": 0}
+    )
     
     if not payment:
         raise HTTPException(status_code=404, detail="Payment not found")
@@ -147,8 +286,15 @@ async def get_payment(payment_id: str):
     return payment
 
 @api_router.put("/payments/{payment_id}", response_model=Payment)
-async def update_payment(payment_id: str, update: PaymentUpdate):
-    payment = await db.payments.find_one({"id": payment_id}, {"_id": 0})
+async def update_payment(
+    payment_id: str, 
+    update: PaymentUpdate, 
+    current_user: User = Depends(get_current_user)
+):
+    payment = await db.payments.find_one(
+        {"id": payment_id, "user_id": current_user.id}, 
+        {"_id": 0}
+    )
     
     if not payment:
         raise HTTPException(status_code=404, detail="Payment not found")
@@ -165,26 +311,35 @@ async def update_payment(payment_id: str, update: PaymentUpdate):
             current_due = datetime.fromisoformat(payment['due_date']).date()
             next_due = current_due + relativedelta(months=1)
             
-            next_payment = PaymentCreate(
-                payee_name=payment['payee_name'],
-                amount=payment['amount'],
-                due_date=next_due.isoformat(),
-                description=payment['description'],
-                recurring=True,
-                upi_id=payment.get('upi_id')
-            )
-            await create_payment(next_payment)
+            next_payment_dict = {
+                "user_id": current_user.id,
+                "payee_name": payment['payee_name'],
+                "amount": payment['amount'],
+                "due_date": next_due.isoformat(),
+                "description": payment['description'],
+                "recurring": True,
+                "upi_id": payment.get('upi_id')
+            }
+            next_payment = Payment(**next_payment_dict)
+            doc = next_payment.model_dump()
+            doc['created_at'] = doc['created_at'].isoformat()
+            if doc['paid_at']:
+                doc['paid_at'] = doc['paid_at'].isoformat()
+            await db.payments.insert_one(doc)
         except:
-            pass  # If date parsing fails, don't create next payment
+            pass
     
     # Update the payment
     await db.payments.update_one(
-        {"id": payment_id},
+        {"id": payment_id, "user_id": current_user.id},
         {"$set": update_data}
     )
     
     # Fetch and return updated payment
-    updated_payment = await db.payments.find_one({"id": payment_id}, {"_id": 0})
+    updated_payment = await db.payments.find_one(
+        {"id": payment_id, "user_id": current_user.id}, 
+        {"_id": 0}
+    )
     
     if isinstance(updated_payment['created_at'], str):
         updated_payment['created_at'] = datetime.fromisoformat(updated_payment['created_at'])
@@ -194,8 +349,15 @@ async def update_payment(payment_id: str, update: PaymentUpdate):
     return updated_payment
 
 @api_router.put("/payments/{payment_id}/edit", response_model=Payment)
-async def edit_payment(payment_id: str, edit_data: PaymentEdit):
-    payment = await db.payments.find_one({"id": payment_id}, {"_id": 0})
+async def edit_payment(
+    payment_id: str, 
+    edit_data: PaymentEdit, 
+    current_user: User = Depends(get_current_user)
+):
+    payment = await db.payments.find_one(
+        {"id": payment_id, "user_id": current_user.id}, 
+        {"_id": 0}
+    )
     
     if not payment:
         raise HTTPException(status_code=404, detail="Payment not found")
@@ -203,12 +365,15 @@ async def edit_payment(payment_id: str, edit_data: PaymentEdit):
     # Update payment details
     update_data = edit_data.model_dump()
     await db.payments.update_one(
-        {"id": payment_id},
+        {"id": payment_id, "user_id": current_user.id},
         {"$set": update_data}
     )
     
     # Fetch and return updated payment
-    updated_payment = await db.payments.find_one({"id": payment_id}, {"_id": 0})
+    updated_payment = await db.payments.find_one(
+        {"id": payment_id, "user_id": current_user.id}, 
+        {"_id": 0}
+    )
     
     if isinstance(updated_payment['created_at'], str):
         updated_payment['created_at'] = datetime.fromisoformat(updated_payment['created_at'])
@@ -218,8 +383,10 @@ async def edit_payment(payment_id: str, edit_data: PaymentEdit):
     return updated_payment
 
 @api_router.delete("/payments/{payment_id}")
-async def delete_payment(payment_id: str):
-    result = await db.payments.delete_one({"id": payment_id})
+async def delete_payment(payment_id: str, current_user: User = Depends(get_current_user)):
+    result = await db.payments.delete_one(
+        {"id": payment_id, "user_id": current_user.id}
+    )
     
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Payment not found")
