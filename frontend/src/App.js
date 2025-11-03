@@ -913,7 +913,7 @@ const Dashboard = () => {
                         className="flex-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600"
                         data-testid="edit-btn-submit"
                       >
-                        Update Payment
+                        Update {editingPayment ? "Payment" : "Receivable"}
                       </Button>
                     </div>
                   </form>
