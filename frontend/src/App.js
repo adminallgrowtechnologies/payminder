@@ -34,6 +34,7 @@ const API = `${BACKEND_URL}/api`;
 const Dashboard = () => {
   const { user, logout, getAuthHeader } = useAuth();
   const [payments, setPayments] = useState([]);
+  const [receivables, setReceivables] = useState([]);
   const [overdueCount, setOverdueCount] = useState(0);
   const [overduePayments, setOverduePayments] = useState([]);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -45,7 +46,7 @@ const Dashboard = () => {
     const saved = localStorage.getItem("snoozedPayments");
     return saved ? JSON.parse(saved) : {};
   });
-  const [activeTab, setActiveTab] = useState("this-month");
+  const [viewMode, setViewMode] = useState("payables"); // "payables" or "receivables"
 
   // Form state
   const [payeeName, setPayeeName] = useState("");
