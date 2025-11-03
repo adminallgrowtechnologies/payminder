@@ -58,6 +58,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     fetchPayments();
+    fetchReceivables();
     requestNotificationPermission();
     
     // Check for overdue payments every minute
