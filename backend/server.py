@@ -144,6 +144,7 @@ class ReceivableUpdate(BaseModel):
     payment_method: Optional[str] = None
     recurring: Optional[bool] = None
     upi_id: Optional[str] = None
+    phone_number: Optional[str] = None
 
 class ReceivableEdit(BaseModel):
     payer_name: str
@@ -152,6 +153,7 @@ class ReceivableEdit(BaseModel):
     description: str = ""
     recurring: bool = False
     upi_id: Optional[str] = None
+    phone_number: Optional[str] = None
 
 
 # Helper functions
