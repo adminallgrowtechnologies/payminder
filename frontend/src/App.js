@@ -809,7 +809,7 @@ const Dashboard = () => {
                   </DialogHeader>
                   <form onSubmit={handleEditPayment} className="space-y-4 mt-4">
                     <div className="space-y-2">
-                      <Label htmlFor="edit-payeeName">Payee Name *</Label>
+                      <Label htmlFor="edit-payeeName">{editingPayment ? "Payee Name" : "Payer Name"} *</Label>
                       <Input
                         id="edit-payeeName"
                         data-testid="edit-input-payee-name"
