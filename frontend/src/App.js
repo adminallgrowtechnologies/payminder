@@ -57,6 +57,7 @@ const Dashboard = () => {
   const [description, setDescription] = useState("");
   const [recurring, setRecurring] = useState(false);
   const [upiId, setUpiId] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
 
   useEffect(() => {
     fetchPayments();
