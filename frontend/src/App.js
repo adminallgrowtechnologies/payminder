@@ -800,6 +800,21 @@ const Dashboard = () => {
                       />
                     </div>
                     
+                    {/* Phone Number field - only for receivables */}
+                    {viewMode === "receivables" && (
+                      <div className="space-y-2">
+                        <Label htmlFor="phoneNumber">Phone Number (Optional)</Label>
+                        <Input
+                          id="phoneNumber"
+                          data-testid="input-phone-number"
+                          type="tel"
+                          value={phoneNumber}
+                          onChange={(e) => setPhoneNumber(e.target.value)}
+                          placeholder="+91 98765 43210"
+                        />
+                      </div>
+                    )}
+                    
                     <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                       <div className="space-y-0.5">
                         <Label htmlFor="recurring">Recurring Monthly Payment</Label>
