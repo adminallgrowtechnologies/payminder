@@ -140,7 +140,9 @@ const Dashboard = () => {
 
   const fetchPayments = async () => {
     try {
-      const response = await axios.get(`${API}/payments`);
+      const response = await axios.get(`${API}/payments`, {
+        headers: getAuthHeader()
+      });
       setPayments(response.data);
       
       // Calculate overdue count and list
