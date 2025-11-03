@@ -86,7 +86,7 @@ const Auth = () => {
                       <Input
                         id="login-username"
                         type="text"
-                        placeholder="Enter your username"
+                        placeholder="Username or email"
                         className="pl-10"
                         value={loginUsername}
                         onChange={(e) => setLoginUsername(e.target.value)}
