@@ -226,6 +226,8 @@ const Dashboard = () => {
         description,
         recurring,
         upi_id: upiId || null
+      }, {
+        headers: getAuthHeader()
       });
       
       toast.success("Payment updated successfully");
@@ -244,6 +246,8 @@ const Dashboard = () => {
       await axios.put(`${API}/payments/${paymentId}`, {
         status: "paid",
         payment_method: paymentMethod
+      }, {
+        headers: getAuthHeader()
       });
       
       toast.success("Payment marked as paid");
@@ -256,7 +260,9 @@ const Dashboard = () => {
 
   const handleDeletePayment = async (paymentId) => {
     try {
-      await axios.delete(`${API}/payments/${paymentId}`);
+      await axios.delete(`${API}/payments/${paymentId}`, {
+        headers: getAuthHeader()
+      });
       toast.success("Payment deleted");
       fetchPayments();
     } catch (error) {
