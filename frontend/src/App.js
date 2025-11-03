@@ -691,13 +691,13 @@ const Dashboard = () => {
                   </DialogHeader>
                   <form onSubmit={handleAddItem} className="space-y-4 mt-4">
                     <div className="space-y-2">
-                      <Label htmlFor="payeeName">Payee Name *</Label>
+                      <Label htmlFor="payeeName">{viewMode === "payables" ? "Payee Name" : "Payer Name"} *</Label>
                       <Input
                         id="payeeName"
                         data-testid="input-payee-name"
                         value={payeeName}
                         onChange={(e) => setPayeeName(e.target.value)}
-                        placeholder="e.g., Electricity Board"
+                        placeholder={viewMode === "payables" ? "e.g., Electricity Board" : "e.g., John Doe"}
                         required
                       />
                     </div>
