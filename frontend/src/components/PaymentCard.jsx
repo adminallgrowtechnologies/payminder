@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { Edit, Trash2, Check, ExternalLink, MoreVertical, Smartphone, CreditCard } from "lucide-react";
+import { Edit, Trash2, ExternalLink, Smartphone } from "lucide-react";
 
 const PaymentCard = ({ 
   payment, 
@@ -52,141 +52,114 @@ const PaymentCard = ({
             </div>
           </div>
           
-          <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
             {/* Pay Now Button */}
             {payment.status === 'pending' && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button 
-                    size="sm" 
-                    className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 whitespace-nowrap"
-                    data-testid="pay-now-btn"
-                  >
-                    <ExternalLink className="w-3 h-3 mr-1" />
-                    Pay Now
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuItem 
-                    onClick={() => {
-                      window.open(generateUpiLink(payment, 'gpay'), '_blank');
-                      setTimeout(() => onMarkPaid(payment.id, 'gpay'), 1000);
-                    }}
-                    data-testid="pay-gpay"
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-bold">
-                        G
+              <>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button 
+                      size="sm" 
+                      className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 whitespace-nowrap"
+                      data-testid="pay-now-btn"
+                    >
+                      <ExternalLink className="w-3 h-3 mr-1" />
+                      Pay Now
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuItem 
+                      onClick={() => {
+                        window.open(generateUpiLink(payment, 'gpay'), '_blank');
+                        setTimeout(() => onMarkPaid(payment.id, 'gpay'), 1000);
+                      }}
+                      data-testid="pay-gpay"
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-bold">
+                          G
+                        </div>
+                        <span>Google Pay</span>
                       </div>
-                      <span>Google Pay</span>
-                    </div>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuItem 
-                    onClick={() => {
-                      window.open(generateUpiLink(payment, 'phonepe'), '_blank');
-                      setTimeout(() => onMarkPaid(payment.id, 'phonepe'), 1000);
-                    }}
-                    data-testid="pay-phonepe"
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center text-white text-xs font-bold">
-                        P
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuItem 
+                      onClick={() => {
+                        window.open(generateUpiLink(payment, 'phonepe'), '_blank');
+                        setTimeout(() => onMarkPaid(payment.id, 'phonepe'), 1000);
+                      }}
+                      data-testid="pay-phonepe"
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center text-white text-xs font-bold">
+                          P
+                        </div>
+                        <span>PhonePe</span>
                       </div>
-                      <span>PhonePe</span>
-                    </div>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuItem 
-                    onClick={() => {
-                      window.open(generateUpiLink(payment, 'paytm'), '_blank');
-                      setTimeout(() => onMarkPaid(payment.id, 'paytm'), 1000);
-                    }}
-                    data-testid="pay-paytm"
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-full bg-blue-400 flex items-center justify-center text-white text-xs font-bold">
-                        PT
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuItem 
+                      onClick={() => {
+                        window.open(generateUpiLink(payment, 'paytm'), '_blank');
+                        setTimeout(() => onMarkPaid(payment.id, 'paytm'), 1000);
+                      }}
+                      data-testid="pay-paytm"
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 rounded-full bg-blue-400 flex items-center justify-center text-white text-xs font-bold">
+                          PT
+                        </div>
+                        <span>Paytm</span>
                       </div>
-                      <span>Paytm</span>
-                    </div>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuSeparator />
-                  
-                  <DropdownMenuItem 
-                    onClick={() => {
-                      window.open(generateUpiLink(payment), '_blank');
-                      setTimeout(() => onMarkPaid(payment.id, 'upi'), 1000);
-                    }}
-                    data-testid="pay-other"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Smartphone className="w-4 h-4 text-gray-600" />
-                      <span>Other UPI Apps</span>
-                    </div>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-            
-            {/* Mark as Paid Button */}
-            {payment.status === 'pending' && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => onMarkPaid(payment.id, 'manual')}
-                data-testid="mark-paid-btn"
-                className="whitespace-nowrap"
-              >
-                <Check className="w-3 h-3 mr-1" />
-                Mark Paid
-              </Button>
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuSeparator />
+                    
+                    <DropdownMenuItem 
+                      onClick={() => {
+                        window.open(generateUpiLink(payment), '_blank');
+                        setTimeout(() => onMarkPaid(payment.id, 'upi'), 1000);
+                      }}
+                      data-testid="pay-other"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Smartphone className="w-4 h-4 text-gray-600" />
+                        <span>Other UPI Apps</span>
+                      </div>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                
+                {/* Edit Button */}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onEdit(payment)}
+                  data-testid="edit-payment-btn"
+                  className="h-9 w-9 p-0"
+                >
+                  <Edit className="w-4 h-4 text-blue-600" />
+                </Button>
+              </>
             )}
             
             {/* Paid Status */}
             {payment.status === 'paid' && (
-              <div className="flex items-center gap-1 text-emerald-600 text-sm">
-                <Check className="w-4 h-4" />
-                <span className="font-medium">Paid</span>
-              </div>
+              <Badge className="bg-emerald-500 text-white">
+                Paid via {payment.payment_method}
+              </Badge>
             )}
             
-            {/* Actions Menu */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button 
-                  size="sm" 
-                  variant="ghost"
-                  className="h-8 w-8 p-0"
-                  data-testid="payment-actions-btn"
-                >
-                  <MoreVertical className="w-4 h-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {payment.status === 'pending' && (
-                  <>
-                    <DropdownMenuItem 
-                      onClick={() => onEdit(payment)}
-                      data-testid="edit-payment-btn"
-                    >
-                      <Edit className="w-3 h-3 mr-2" />
-                      Edit
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                  </>
-                )}
-                <DropdownMenuItem 
-                  onClick={() => onDelete(payment.id)}
-                  className="text-red-600 focus:text-red-600"
-                  data-testid="delete-payment-btn"
-                >
-                  <Trash2 className="w-3 h-3 mr-2" />
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {/* Delete Button */}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => onDelete(payment.id)}
+              data-testid="delete-payment-btn"
+              className="h-9 w-9 p-0 border-red-200 hover:bg-red-50"
+            >
+              <Trash2 className="w-4 h-4 text-red-600" />
+            </Button>
           </div>
         </div>
       </CardContent>
