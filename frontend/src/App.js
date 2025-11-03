@@ -240,6 +240,7 @@ const Dashboard = () => {
     setDescription(receivable.description || "");
     setRecurring(receivable.recurring);
     setUpiId(receivable.upi_id || "");
+    setPhoneNumber(receivable.phone_number || "");
     setIsEditDialogOpen(true);
   };
 
