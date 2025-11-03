@@ -83,8 +83,32 @@ class Payment(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     paid_at: Optional[datetime] = None
 
+class Receivable(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    payer_name: str
+    amount: float
+    due_date: str  # Format: YYYY-MM-DD
+    description: str = ""
+    status: str = "pending"  # pending, received
+    payment_method: Optional[str] = None
+    recurring: bool = False
+    upi_id: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    received_at: Optional[datetime] = None
+
 class PaymentCreate(BaseModel):
     payee_name: str
+    amount: float
+    due_date: str
+    description: str = ""
+    recurring: bool = False
+    upi_id: Optional[str] = None
+
+class ReceivableCreate(BaseModel):
+    payer_name: str
     amount: float
     due_date: str
     description: str = ""
