@@ -493,6 +493,18 @@ const Dashboard = () => {
     return items.reduce((sum, item) => sum + item.amount, 0);
   };
 
+  const getTotalPayables = () => {
+    return payments.filter(p => p.status === 'pending').reduce((sum, p) => sum + p.amount, 0);
+  };
+
+  const getTotalReceivables = () => {
+    return receivables.filter(r => r.status === 'pending').reduce((sum, r) => sum + r.amount, 0);
+  };
+
+  const getNetBalance = () => {
+    return getTotalReceivables() - getTotalPayables();
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
       {/* Header */}
