@@ -287,25 +287,73 @@ const Dashboard = () => {
     }
 
     try {
-      await axios.put(`${API}/payments/${editingPayment.id}/edit`, {
-        payee_name: payeeName,
-        amount: parseFloat(amount),
-        due_date: format(dueDate, "yyyy-MM-dd"),
-        description,
-        recurring,
-        upi_id: upiId || null
+      if (editingPayment) {
+        await axios.put(`${API}/payments/${editingPayment.id}/edit`, {
+          payee_name: payeeName,
+          amount: parseFloat(amount),
+          due_date: format(dueDate, "yyyy-MM-dd"),
+          description,
+          recurring,
+          upi_id: upiId || null
+        }, {
+          headers: getAuthHeader()
+        });
+        
+        toast.success("Payment updated successfully");
+        fetchPayments();
+      } else if (editingReceivable) {
+        await axios.put(`${API}/receivables/${editingReceivable.id}/edit`, {
+          payer_name: payeeName,
+          amount: parseFloat(amount),
+          due_date: format(dueDate, "yyyy-MM-dd"),
+          description,
+          recurring,
+          upi_id: upiId || null
+        }, {
+          headers: getAuthHeader()
+        });
+        
+        toast.success("Receivable updated successfully");
+        fetchReceivables();
+      }
+      
+      setIsEditDialogOpen(false);
+      setEditingPayment(null);
+      setEditingReceivable(null);
+      resetForm();
+    } catch (error) {
+      console.error("Error updating:", error);
+      toast.error("Failed to update");
+    }
+  };
+
+  const handleMarkAsReceived = async (receivableId) => {
+    try {
+      await axios.put(`${API}/receivables/${receivableId}`, {
+        status: "received",
+        payment_method: "manual"
       }, {
         headers: getAuthHeader()
       });
       
-      toast.success("Payment updated successfully");
-      setIsEditDialogOpen(false);
-      setEditingPayment(null);
-      resetForm();
-      fetchPayments();
+      toast.success("Marked as received");
+      fetchReceivables();
     } catch (error) {
-      console.error("Error updating payment:", error);
-      toast.error("Failed to update payment");
+      console.error("Error updating receivable:", error);
+      toast.error("Failed to update");
+    }
+  };
+
+  const handleDeleteReceivable = async (receivableId) => {
+    try {
+      await axios.delete(`${API}/receivables/${receivableId}`, {
+        headers: getAuthHeader()
+      });
+      toast.success("Receivable deleted");
+      fetchReceivables();
+    } catch (error) {
+      console.error("Error deleting receivable:", error);
+      toast.error("Failed to delete receivable");
     }
   };
 
