@@ -2,7 +2,13 @@ import React from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Edit, Trash2, Check } from "lucide-react";
+import { Edit, Trash2, Check, Phone, MessageCircle } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const ReceivableCard = ({ 
   receivable, 
@@ -12,6 +18,18 @@ const ReceivableCard = ({
   getStatusBadge, 
   formatDate 
 }) => {
+  const handleCall = () => {
+    if (receivable.phone_number) {
+      window.location.href = `tel:${receivable.phone_number}`;
+    }
+  };
+
+  const handleMessage = () => {
+    if (receivable.phone_number) {
+      window.location.href = `sms:${receivable.phone_number}`;
+    }
+  };
+
   return (
     <Card className="hover:shadow-md transition-shadow" data-testid="receivable-card">
       <CardContent className="p-4">
@@ -36,6 +54,12 @@ const ReceivableCard = ({
               <p className="text-sm text-gray-600" data-testid="receivable-due-date">
                 Expected: {formatDate(receivable.due_date)}
               </p>
+              {receivable.phone_number && (
+                <p className="text-sm text-gray-600 flex items-center gap-1" data-testid="receivable-phone">
+                  <Phone className="w-3 h-3" />
+                  {receivable.phone_number}
+                </p>
+              )}
               {receivable.description && (
                 <p className="text-xs text-gray-500 line-clamp-2" data-testid="receivable-description">
                   {receivable.description}
@@ -45,6 +69,33 @@ const ReceivableCard = ({
           </div>
           
           <div className="flex items-center gap-2">
+            {/* Contact Button */}
+            {receivable.phone_number && receivable.status === 'pending' && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-9 w-9 p-0"
+                    data-testid="contact-btn"
+                    title="Contact"
+                  >
+                    <Phone className="w-4 h-4 text-blue-600" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={handleCall} data-testid="call-option">
+                    <Phone className="w-4 h-4 mr-2" />
+                    Call
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleMessage} data-testid="message-option">
+                    <MessageCircle className="w-4 h-4 mr-2" />
+                    Message
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+
             {/* Mark as Received Button */}
             {receivable.status === 'pending' && (
               <>
