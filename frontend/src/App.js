@@ -143,6 +143,17 @@ const Dashboard = () => {
     toast.success(`Notification snoozed for ${minutes} minutes`);
   };
 
+  const fetchReceivables = async () => {
+    try {
+      const response = await axios.get(`${API}/receivables`, {
+        headers: getAuthHeader()
+      });
+      setReceivables(response.data);
+    } catch (error) {
+      console.error("Error fetching receivables:", error);
+    }
+  };
+
   const fetchPayments = async () => {
     try {
       const response = await axios.get(`${API}/payments`, {
