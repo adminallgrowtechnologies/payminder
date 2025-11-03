@@ -7,9 +7,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { Edit, Trash2, ExternalLink, Smartphone } from "lucide-react";
+import { Edit, Trash2, ExternalLink } from "lucide-react";
 
 const PaymentCard = ({ 
   payment, 
