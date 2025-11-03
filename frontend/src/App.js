@@ -489,6 +489,10 @@ const Dashboard = () => {
     return pendingReceivables;
   };
 
+  const getTotalAmount = (items) => {
+    return items.reduce((sum, item) => sum + item.amount, 0);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
       {/* Header */}
