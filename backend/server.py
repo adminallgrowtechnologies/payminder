@@ -133,6 +133,24 @@ class PaymentEdit(BaseModel):
     recurring: bool = False
     upi_id: Optional[str] = None
 
+class ReceivableUpdate(BaseModel):
+    payer_name: Optional[str] = None
+    amount: Optional[float] = None
+    due_date: Optional[str] = None
+    description: Optional[str] = None
+    status: Optional[str] = None
+    payment_method: Optional[str] = None
+    recurring: Optional[bool] = None
+    upi_id: Optional[str] = None
+
+class ReceivableEdit(BaseModel):
+    payer_name: str
+    amount: float
+    due_date: str
+    description: str = ""
+    recurring: bool = False
+    upi_id: Optional[str] = None
+
 
 # Helper functions
 def generate_otp() -> str:
