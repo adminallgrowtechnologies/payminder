@@ -1002,17 +1002,89 @@ const Dashboard = () => {
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-gray-900">This Month</h2>
                 <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-                  {receivables.filter(r => {
-                    const now = new Date();
-                    const rDate = new Date(r.due_date);
-                    return r.status === "pending" && rDate.getMonth() === now.getMonth() && rDate.getFullYear() === now.getFullYear();
-                  }).length} receivables
+                  {getFilteredReceivables("this-month").length} receivables
                 </Badge>
               </div>
               
-              <div className="text-center py-8 text-gray-500">
-                <p>Receivables coming soon...</p>
+              {getFilteredReceivables("this-month").length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <p>No receivables for this month</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {getFilteredReceivables("this-month").map((receivable) => (
+                    <ReceivableCard 
+                      key={receivable.id} 
+                      receivable={receivable}
+                      onEdit={handleEditReceivableClick}
+                      onDelete={handleDeleteReceivable}
+                      onMarkReceived={handleMarkAsReceived}
+                      getStatusBadge={getStatusBadge}
+                      formatDate={formatDate}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Receivables Next Month */}
+            <div className="bg-white rounded-xl shadow-md p-6" data-testid="widget-receivables-next-month">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-gray-900">Next Month</h2>
+                <Badge className="bg-purple-100 text-purple-700 hover:bg-purple-100">
+                  {getFilteredReceivables("next-month").length} receivables
+                </Badge>
               </div>
+              
+              {getFilteredReceivables("next-month").length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <p>No receivables for next month</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {getFilteredReceivables("next-month").map((receivable) => (
+                    <ReceivableCard 
+                      key={receivable.id} 
+                      receivable={receivable}
+                      onEdit={handleEditReceivableClick}
+                      onDelete={handleDeleteReceivable}
+                      onMarkReceived={handleMarkAsReceived}
+                      getStatusBadge={getStatusBadge}
+                      formatDate={formatDate}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Received History */}
+            <div className="bg-white rounded-xl shadow-md p-6" data-testid="widget-received-history">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-gray-900">Received History</h2>
+                <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">
+                  {getFilteredReceivables("received").length} received
+                </Badge>
+              </div>
+              
+              {getFilteredReceivables("received").length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <p>No received history yet</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {getFilteredReceivables("received").map((receivable) => (
+                    <ReceivableCard 
+                      key={receivable.id} 
+                      receivable={receivable}
+                      onEdit={handleEditReceivableClick}
+                      onDelete={handleDeleteReceivable}
+                      onMarkReceived={handleMarkAsReceived}
+                      getStatusBadge={getStatusBadge}
+                      formatDate={formatDate}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
