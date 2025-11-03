@@ -12,6 +12,8 @@ import uuid
 from datetime import datetime, timezone, timedelta
 import jwt
 from passlib.context import CryptContext
+import random
+import string
 
 
 ROOT_DIR = Path(__file__).parent
@@ -42,20 +44,23 @@ class User(BaseModel):
     model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    username: str
     email: EmailStr
+    phone: Optional[str] = None
     full_name: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class UserCreate(BaseModel):
-    username: str
-    email: EmailStr
-    password: str
-    full_name: Optional[str] = None
+class OTPRequest(BaseModel):
+    email: str
 
-class UserLogin(BaseModel):
-    username: str
-    password: str
+class OTPVerify(BaseModel):
+    email: str
+    otp: str
+
+class OTPStore(BaseModel):
+    email: str
+    otp: str
+    created_at: datetime
+    expires_at: datetime
 
 class Token(BaseModel):
     access_token: str
