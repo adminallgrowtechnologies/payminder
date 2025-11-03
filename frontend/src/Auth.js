@@ -31,6 +31,7 @@ const Auth = () => {
     try {
       await login(loginUsername, loginPassword);
       toast.success("Welcome back!");
+      navigate("/");
     } catch (error) {
       toast.error(error.response?.data?.detail || "Login failed");
     } finally {
@@ -45,6 +46,7 @@ const Auth = () => {
     try {
       await register(regUsername, regEmail, regPassword, regFullName);
       toast.success("Account created successfully!");
+      navigate("/");
     } catch (error) {
       toast.error(error.response?.data?.detail || "Registration failed");
     } finally {
