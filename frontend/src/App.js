@@ -701,11 +701,11 @@ const Dashboard = () => {
               <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
                 <DialogTrigger asChild>
                   <Button 
-                    className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 whitespace-nowrap" 
+                    className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 h-10 w-10 p-0 rounded-full shadow-lg" 
                     data-testid="add-payment-btn"
+                    title={`Add ${viewMode === "payables" ? "Payment" : "Receivable"}`}
                   >
-                    <Plus className="w-4 h-4 mr-2" />
-                    <span>Add {viewMode === "payables" ? "Payment" : "Receivable"}</span>
+                    <Plus className="w-5 h-5" />
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto" data-testid="add-payment-dialog">
