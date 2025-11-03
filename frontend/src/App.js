@@ -797,9 +797,9 @@ const Dashboard = () => {
         {loading ? (
           <div className="text-center py-12">
             <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-500 border-r-transparent"></div>
-            <p className="mt-4 text-gray-600">Loading payments...</p>
+            <p className="mt-4 text-gray-600">Loading...</p>
           </div>
-        ) : (
+        ) : viewMode === "payables" ? (
           <div className="space-y-6">
             {/* This Month Widget */}
             <div className="bg-white rounded-xl shadow-md p-6" data-testid="widget-this-month">
@@ -848,6 +848,74 @@ const Dashboard = () => {
               ) : (
                 <div className="space-y-3">
                   {getFilteredPayments("next-month").map((payment) => (
+                    <PaymentCard 
+                      key={payment.id} 
+                      payment={payment}
+                      onEdit={handleEditClick}
+                      onDelete={handleDeletePayment}
+                      onMarkPaid={handleMarkAsPaid}
+                      generateUpiLink={generateUpiLink}
+                      getStatusBadge={getStatusBadge}
+                      formatDate={formatDate}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Paid History Widget */}
+            <div className="bg-white rounded-xl shadow-md p-6" data-testid="widget-paid-history">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-gray-900">Paid History</h2>
+                <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">
+                  {getFilteredPayments("paid").length} payments
+                </Badge>
+              </div>
+              
+              {getFilteredPayments("paid").length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <p>No payment history yet</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {getFilteredPayments("paid").map((payment) => (
+                    <PaymentCard 
+                      key={payment.id} 
+                      payment={payment}
+                      onEdit={handleEditClick}
+                      onDelete={handleDeletePayment}
+                      onMarkPaid={handleMarkAsPaid}
+                      generateUpiLink={generateUpiLink}
+                      getStatusBadge={getStatusBadge}
+                      formatDate={formatDate}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {/* Receivables This Month */}
+            <div className="bg-white rounded-xl shadow-md p-6" data-testid="widget-receivables-this-month">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-gray-900">This Month</h2>
+                <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
+                  {receivables.filter(r => {
+                    const now = new Date();
+                    const rDate = new Date(r.due_date);
+                    return r.status === "pending" && rDate.getMonth() === now.getMonth() && rDate.getFullYear() === now.getFullYear();
+                  }).length} receivables
+                </Badge>
+              </div>
+              
+              <div className="text-center py-8 text-gray-500">
+                <p>Receivables coming soon...</p>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
                     <PaymentCard 
                       key={payment.id} 
                       payment={payment}
