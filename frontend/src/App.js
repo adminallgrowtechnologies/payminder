@@ -316,7 +316,8 @@ const Dashboard = () => {
           due_date: format(dueDate, "yyyy-MM-dd"),
           description,
           recurring,
-          upi_id: upiId || null
+          upi_id: upiId || null,
+          phone_number: phoneNumber || null
         }, {
           headers: getAuthHeader()
         });
