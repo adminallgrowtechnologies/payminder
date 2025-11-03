@@ -69,62 +69,12 @@ const PaymentCard = ({
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
                     <DropdownMenuItem 
-                      onClick={() => {
-                        window.open(generateUpiLink(payment, 'gpay'), '_blank');
-                        setTimeout(() => onMarkPaid(payment.id, 'gpay'), 1000);
-                      }}
-                      data-testid="pay-gpay"
+                      onClick={() => onMarkPaid(payment.id, 'manual')}
+                      data-testid="mark-paid-option"
                     >
                       <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-bold">
-                          G
-                        </div>
-                        <span>Google Pay</span>
-                      </div>
-                    </DropdownMenuItem>
-                    
-                    <DropdownMenuItem 
-                      onClick={() => {
-                        window.open(generateUpiLink(payment, 'phonepe'), '_blank');
-                        setTimeout(() => onMarkPaid(payment.id, 'phonepe'), 1000);
-                      }}
-                      data-testid="pay-phonepe"
-                    >
-                      <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center text-white text-xs font-bold">
-                          P
-                        </div>
-                        <span>PhonePe</span>
-                      </div>
-                    </DropdownMenuItem>
-                    
-                    <DropdownMenuItem 
-                      onClick={() => {
-                        window.open(generateUpiLink(payment, 'paytm'), '_blank');
-                        setTimeout(() => onMarkPaid(payment.id, 'paytm'), 1000);
-                      }}
-                      data-testid="pay-paytm"
-                    >
-                      <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 rounded-full bg-blue-400 flex items-center justify-center text-white text-xs font-bold">
-                          PT
-                        </div>
-                        <span>Paytm</span>
-                      </div>
-                    </DropdownMenuItem>
-                    
-                    <DropdownMenuSeparator />
-                    
-                    <DropdownMenuItem 
-                      onClick={() => {
-                        window.open(generateUpiLink(payment), '_blank');
-                        setTimeout(() => onMarkPaid(payment.id, 'upi'), 1000);
-                      }}
-                      data-testid="pay-other"
-                    >
-                      <div className="flex items-center gap-2">
-                        <Smartphone className="w-4 h-4 text-gray-600" />
-                        <span>Other UPI Apps</span>
+                        <Check className="w-4 h-4 text-emerald-600" />
+                        <span>Mark as Paid</span>
                       </div>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
