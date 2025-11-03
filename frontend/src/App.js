@@ -41,6 +41,7 @@ const Dashboard = () => {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingPayment, setEditingPayment] = useState(null);
+  const [editingReceivable, setEditingReceivable] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notificationPermission, setNotificationPermission] = useState("default");
   const [snoozedPayments, setSnoozedPayments] = useState(() => {
