@@ -44,6 +44,7 @@ const Dashboard = () => {
     const saved = localStorage.getItem("snoozedPayments");
     return saved ? JSON.parse(saved) : {};
   });
+  const [activeTab, setActiveTab] = useState("this-month");
 
   // Form state
   const [payeeName, setPayeeName] = useState("");
